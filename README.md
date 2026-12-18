@@ -1,110 +1,48 @@
 # AWS Lambda Delivery Eligibility API
 
-A serverless delivery eligibility API built with Amazon API Gateway, AWS Lambda, and Python.
+Serverless API that checks whether an order qualifies for free delivery, built with Amazon API Gateway, AWS Lambda, and Python.
 
-## What the project does
-
-The API checks whether an order qualifies for free delivery.
-
-Orders of NGN 10,000 or more qualify. Missing, nonnumeric, and negative amounts receive validation messages.
-
-## Technologies used
-
-- Amazon API Gateway HTTP API
-- AWS Lambda
-- Python 3.14
-- AWS CloudShell
-- curl and JSON
+**Skills demonstrated:** AWS Lambda · Amazon API Gateway (HTTP API) · Python · REST APIs · Input validation · Testing with curl
 
 ## How it works
 
-1. A client sends an order to POST /check-delivery.
+1. A client sends an order to `POST /check-delivery`.
 2. API Gateway passes the request to Lambda.
-3. Lambda reads and validates the order amount.
-4. Lambda checks the NGN 10,000 threshold.
-5. API Gateway sends the HTTP response back to the client.
+3. Lambda validates the order amount (missing, nonnumeric, and negative values get clear validation messages).
+4. Orders of **NGN 10,000 or more** qualify for free delivery.
+5. API Gateway returns the JSON result.
+
+## Example
+
+Request:
+
+```json
+{ "order_amount": 12000 }
+```
+
+Response:
+
+```json
+{ "order_amount": 12000, "currency": "NGN", "free_delivery": true }
+```
+
+## Verified tests
+
+| Input | HTTP status | Result |
+|---|---|---|
+| NGN 12,000 | 200 | `free_delivery: true` |
+| NGN 8,000 | 200 | `free_delivery: false` |
+| Exactly NGN 10,000 | 200 | Qualifies |
+| Missing amount | 400 | Validation message |
+| Negative amount | 400 | Validation message |
 
 ## AWS configuration
 
-| Setting | Value |
-|---|---|
-| Region | us-east-1 |
-| API name | delivery-eligibility-api |
-| Route | POST /check-delivery |
-| Lambda function | delivery-eligibility-check |
-| Runtime | Python 3.14 |
-| Handler | lambda_function.lambda_handler |
-| Stage | $default |
-| Automatic deployment | Enabled |
+- Region: `us-east-1`
+- API: `delivery-eligibility-api` (HTTP API, `$default` stage, auto-deploy)
+- Route: `POST /check-delivery`
+- Lambda: `delivery-eligibility-check`, Python 3.14, handler `lambda_function.lambda_handler`
 
-## Example request body
+---
 
-    {
-      "order_amount": 12000
-    }
-
-## Example HTTP response
-
-Status 200
-
-    {
-      "order_amount": 12000,
-      "currency": "NGN",
-      "free_delivery": true
-    }
-
-## Verified API tests
-
-These requests were sent using curl in AWS CloudShell.
-
-| Input | HTTP status | Observed result |
-|---|---|---|
-| NGN 12,000 | 200 | free_delivery is true |
-| NGN 8,000 | 200 | free_delivery is false |
-| Missing amount | 400 | Please provide the order amount. |
-
-HTTP 200 means a valid order was processed, including orders that do not qualify for free delivery.
-
-HTTP 400 means the submitted input needs correcting.
-
-## Additional console tests
-
-Before adding API Gateway, I also verified that an order of exactly NGN 10,000 qualifies and that a negative amount returns a validation message.
-
-## Try the API
-
-Replace YOUR_INVOKE_URL with the invoke URL of your deployed API.
-
-    curl -i -X POST 'YOUR_INVOKE_URL/check-delivery' \
-      -H 'Content-Type: application/json' \
-      -d '{"order_amount":12000}'
-
-## Deployment overview
-
-1. Create a Python Lambda function.
-2. Paste the contents of lambda_function.py into the Lambda editor.
-3. Set the handler to lambda_function.lambda_handler and deploy.
-4. Create an API Gateway HTTP API with a Lambda integration.
-5. Configure POST /check-delivery to use the function.
-6. Deploy using the $default stage.
-7. Test requests using curl.
-
-## Lambda console testing
-
-Direct JSON test events are also supported.
-
-The console response includes statusCode, headers, and body.
-The body contains the JSON delivery result or validation message.
-
-## Project image
-
-![Delivery eligibility project image](Lambda.jpg)
-
-## Current scope
-
-The function has been deployed and tested through both the Lambda console and API Gateway.
-## API test results illustration
-
-![Delivery eligibility API test results](<Delivery eligibility API test results.png>)
-
-AI-enhanced illustration adapted from my CloudShell test screenshots.
+*Built by [Michael Onyekachukwu](https://github.com/Blazingteck) — Cloud Engineer (AWS) & Technical Support Specialist.*
